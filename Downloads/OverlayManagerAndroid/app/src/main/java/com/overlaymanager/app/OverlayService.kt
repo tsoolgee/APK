@@ -41,9 +41,15 @@ class OverlayService : Service() {
 
         fun start(context: Context) {
             val intent = Intent(context, OverlayService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val notificationEnabled = context
+                .getSharedPreferences(Prefs.NAME, Context.MODE_PRIVATE)
+                .getBoolean(Prefs.KEY_SHOW_NOTIFICATION, true)
+            if (notificationEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {
+                // Either the notification is intentionally off (plain background
+                // service, no foreground privileges - see onCreate) or we're on
+                // an API level where a foreground service never required one.
                 context.startService(intent)
             }
         }
@@ -52,16 +58,25 @@ class OverlayService : Service() {
     override fun onCreate() {
         super.onCreate()
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        createNotificationChannel()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(
-                NOTIFICATION_ID,
-                buildNotification(),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-            )
-        } else {
-            startForeground(NOTIFICATION_ID, buildNotification())
+
+        val notificationEnabled = getSharedPreferences(Prefs.NAME, MODE_PRIVATE)
+            .getBoolean(Prefs.KEY_SHOW_NOTIFICATION, true)
+        if (notificationEnabled) {
+            createNotificationChannel()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(
+                    NOTIFICATION_ID,
+                    buildNotification(),
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                )
+            } else {
+                startForeground(NOTIFICATION_ID, buildNotification())
+            }
         }
+        // else: intentionally skipped by the user in Security settings - this
+        // runs as a plain background service with no notification at all, at
+        // the cost of Android being free to stop it sooner while the app
+        // isn't in the foreground (see SecurityActivity's explanation text).
         redrawAllLayers()
     }
 

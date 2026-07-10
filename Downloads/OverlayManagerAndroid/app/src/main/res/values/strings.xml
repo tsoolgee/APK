@@ -96,4 +96,13 @@
     <string name="battery_exemption_not_needed">גרסת אנדרואיד זו לא סוגרת שירותים בגלל סוללה</string>
     <string name="battery_exemption_already_granted">הפטור כבר ניתן</string>
     <string name="battery_exemption_unavailable">המכשיר לא תומך במסך הזה - חפשו \"ניהול סוללה\" בהגדרות היצרן</string>
+
+    <string name="notification_section_title">התראה קבועה בוילון ההתראות</string>
+    <string name="notification_section_desc">מ-Android 8 ומעלה, אנדרואיד מחייב התראה גלויה כל עוד השירות רץ \"בפעולת חזית\" (foreground) - זו הדרך שהמערכת שומרת על שקיפות לגבי מה שרץ ברקע, ולא ניתן לעקוף אותה טכנית. אם ההתראה מפריעה לכם, אפשר לכבות אותה - אבל אז השירות עובר להיות שירות רגיל, ואנדרואיד עלול לסגור אותו מעצמו אחרי זמן מה כשהאפליקציה לא בחזית (כלומר השכבות עלולות להיעלם מדי פעם וידרשו הפעלה מחדש). אם השכבות חשובות לכם שיישארו יציבות לאורך זמן, מומלץ להשאיר את ההתראה דלוקה.</string>
+    <string name="notification_status_on">התראה: מוצגת</string>
+    <string name="notification_status_off">התראה: מוסתרת (השירות פחות יציב ברקע)</string>
+    <string name="hide_notification">הסתר את ההתראה</string>
+    <string name="show_notification_action">הצג את ההתראה מחדש</string>
+    <string name="notification_hidden_toast">ההתראה הוסתרה. אם השכבות נעלמות אחרי זמן, זה בגלל שהמערכת סגרה את השירות - אפשר להחזיר את ההתראה בכל עת מכאן.</string>
+    <string name="notification_shown_toast">ההתראה הוצגה מחדש</string>
 </resources>

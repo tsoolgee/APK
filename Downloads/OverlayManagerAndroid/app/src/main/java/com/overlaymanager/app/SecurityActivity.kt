@@ -30,6 +30,8 @@ class SecurityActivity : Activity() {
     private lateinit var toggleAdminButton: Button
     private lateinit var pinStatusView: TextView
     private lateinit var togglePinButton: Button
+    private lateinit var notificationStatusView: TextView
+    private lateinit var toggleNotificationButton: Button
 
     companion object {
         private const val REQUEST_ENABLE_ADMIN = 3001
@@ -75,12 +77,18 @@ class SecurityActivity : Activity() {
         findViewById<Button>(R.id.buttonBatteryExemption).setOnClickListener {
             requestBatteryExemption()
         }
+
+        notificationStatusView = findViewById(R.id.textNotificationStatus)
+        toggleNotificationButton = findViewById(R.id.buttonToggleNotification)
+        toggleNotificationButton.setOnClickListener { toggleNotification(prefs) }
+        refreshNotificationStatus(prefs)
     }
 
     override fun onResume() {
         super.onResume()
         refreshAdminStatus()
         refreshPinStatus(getSharedPreferences(Prefs.NAME, MODE_PRIVATE))
+        refreshNotificationStatus(getSharedPreferences(Prefs.NAME, MODE_PRIVATE))
     }
 
     /**
@@ -109,6 +117,43 @@ class SecurityActivity : Activity() {
             // Send them through the normal setup screen so they pick a PIN
             // (or a new one, if one existed but they'd forgotten it).
             startActivity(Intent(this, LockActivity::class.java).putExtra(LockActivity.EXTRA_FORCE_SETUP, true))
+        }
+    }
+
+    /**
+     * Toggling this restarts OverlayService (if it's currently running) so the
+     * change takes effect immediately instead of waiting for the next manual
+     * start. Turning the notification off switches the service from a
+     * foreground service to a plain background one - Android is then free to
+     * stop it sooner while the app isn't in the foreground; that tradeoff is
+     * spelled out in battery_section_desc-style text in the layout.
+     */
+    private fun refreshNotificationStatus(prefs: android.content.SharedPreferences) {
+        val shown = prefs.getBoolean(Prefs.KEY_SHOW_NOTIFICATION, true)
+        notificationStatusView.setText(if (shown) R.string.notification_status_on else R.string.notification_status_off)
+        toggleNotificationButton.setText(if (shown) R.string.hide_notification else R.string.show_notification_action)
+    }
+
+    private fun toggleNotification(prefs: android.content.SharedPreferences) {
+        val shown = prefs.getBoolean(Prefs.KEY_SHOW_NOTIFICATION, true)
+        prefs.edit().putBoolean(Prefs.KEY_SHOW_NOTIFICATION, !shown).apply()
+        refreshNotificationStatus(prefs)
+        Toast.makeText(
+            this,
+            if (shown) R.string.notification_hidden_toast else R.string.notification_shown_toast,
+            Toast.LENGTH_LONG
+        ).show()
+        restartOverlayServiceIfRunning()
+    }
+
+    private fun restartOverlayServiceIfRunning() {
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        @Suppress("DEPRECATION")
+        val isRunning = manager.getRunningServices(Int.MAX_VALUE)
+            .any { it.service.className == OverlayService::class.java.name }
+        if (isRunning) {
+            stopService(Intent(this, OverlayService::class.java))
+            OverlayService.start(this)
         }
     }
 

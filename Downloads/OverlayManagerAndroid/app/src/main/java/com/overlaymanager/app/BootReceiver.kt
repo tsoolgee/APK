@@ -37,4 +37,9 @@ object Prefs {
     // skips straight to MainActivity while this is set, even if a PIN hash
     // exists from a previous setup.
     const val KEY_LOCK_DISABLED = "lock_disabled"
+    // false = user chose to hide the persistent "overlay running" notification.
+    // Default true because Android requires it for a *foreground* service -
+    // turning it off means the service runs as a plain background service
+    // instead, which trades away the survive-after-swipe-away guarantee.
+    const val KEY_SHOW_NOTIFICATION = "show_notification"
 }
