@@ -161,8 +161,22 @@ class OverlayService : Service() {
     }
 
     private fun removeLayerView(id: String) {
-        activeViews.remove(id)?.let {
-            try { windowManager.removeView(it) } catch (_: Exception) {}
+        val view = activeViews[id] ?: return
+        try {
+            windowManager.removeView(view)
+            activeViews.remove(id)
+        } catch (e: Exception) {
+            // Previously this removed the entry from activeViews *before*
+            // attempting windowManager.removeView() and swallowed any
+            // exception silently - if the removal ever failed (which is
+            // exactly what "show/hide all" surfaced, since it always goes
+            // through this path), the view stayed on screen forever but the
+            // service had already forgotten about it, so every future
+            // add/remove for that layer silently no-op'd or stacked a
+            // duplicate on top. Keeping the entry on failure lets the next
+            // toggle retry the removal instead of losing the view forever,
+            // and logging it makes a real failure visible in `adb logcat`.
+            android.util.Log.e(TAG, "Failed to remove overlay view for layer $id - will retry next time", e)
         }
     }
 
